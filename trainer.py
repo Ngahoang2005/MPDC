@@ -24,8 +24,6 @@ def train(args):
         'weak_nonlinear_fc_aux': [],
         'mlp_fc_aux': []
     }
-    if args.get('lbr'):
-        all_runs_results.update({'z_linear_fc': [], 'z_weak_nonlinear_fc': []})
 
     for run_id, seed in enumerate(seed_list):
         args['seed'] = seed

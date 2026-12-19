@@ -196,7 +196,7 @@ class SLDC_Drift_Compensator(object):
             feats_after.append(model_after.forward_features(inputs).cpu())
             targets.append(batch_targets)
             indices.append(batch_indices)
-            if getattr(self, 'batch_hook', None) is not None:  # LBR: z of the same augmented batch
+            if getattr(self, 'batch_hook', None) is not None:  # MPDC: features of the same augmented batch under older snapshots
                 self.batch_hook(model_before, model_after, inputs, batch_targets, batch_indices)
 
         feats_before = torch.cat(feats_before)
@@ -273,8 +273,6 @@ class SLDC_Drift_Compensator(object):
         features_after = features_after.to(self.device)
         print("基于当前任务的前后特征构建弱非线性补偿器")
         mapping, alpha = self.optimize_nonlinear_transform(features_before, features_after)
-        if getattr(self, 'keep_last_ops', False):  # LBR phase 3 logs this operator; the computation is unchanged
-            self.last_alpha2 = (mapping, alpha)
         with torch.no_grad():
             feats_new_after_pred = mapping(F.normalize(features_before, dim=1)) * features_before.norm(dim=1, keepdim=True)
         feat_diffs_pred = (features_after - feats_new_after_pred).norm(dim=1).mean().item()

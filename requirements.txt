@@ -1,0 +1,6 @@
+timm==0.5.4
+numpy
+scipy
+tqdm
+pillow
+safetensors
